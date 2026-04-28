@@ -1,0 +1,11 @@
+from passlib.context import CryptContext
+
+pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
+
+def hash_password(password: str):
+    # Truncate to 72 characters to avoid bcrypt length limit issues
+    return pwd_context.hash(password[:72])
+
+def verify_password(password: str, hashed: str):
+    # Truncate to 72 characters to avoid bcrypt length limit issues
+    return pwd_context.verify(password[:72], hashed)
