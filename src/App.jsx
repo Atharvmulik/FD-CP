@@ -7,6 +7,8 @@ import Guidance from './pages/Guidance';
 import GuidanceResult from './pages/GuidanceResult';
 import Counseling from './pages/Counseling';
 import TaskKeeper from './pages/TaskKeeper';
+import CounsellorChat from "./pages/counsellor-chat";
+
 
 function App() {
   const location = useLocation();
@@ -40,6 +42,8 @@ function App() {
           <Route path="/guidance-result" element={<GuidanceResult />} />
           <Route path="/counseling" element={<Counseling />} />
           <Route path="/tasks" element={<TaskKeeper />} />
+          <Route path="/counsellor-chat" element={<CounsellorChat />} />
+
         </Routes>
       </div>
     </>

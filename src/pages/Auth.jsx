@@ -1,15 +1,108 @@
 import { useState, useEffect } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { useSearchParams, useNavigate } from 'react-router-dom';
 import { User, Lock, Mail, Phone, BookOpen, GraduationCap, X } from 'lucide-react';
+import { loginUser, registerUser } from "../services/auth";
 
 export default function Auth() {
   const [searchParams] = useSearchParams();
+  const navigate = useNavigate();
   const mode = searchParams.get('mode');
   const [isLogin, setIsLogin] = useState(mode !== 'signup');
+  const [isLoading, setIsLoading] = useState(false);
+
+  const [formData, setFormData] = useState({
+    name: "",
+    email: "",
+    phone: "",
+    password: "",
+    confirm_password: "",
+  });
 
   useEffect(() => {
     setIsLogin(mode !== 'signup');
-  }, [mode]);
+    
+    // Redirect if already logged in
+    if (localStorage.getItem('user_id')) {
+      navigate('/tasks');
+    }
+  }, [mode, navigate]);
+
+  const handleChange = (e) => {
+    setFormData({
+      ...formData,
+      [e.target.name]: e.target.value,
+    });
+  };
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    setIsLoading(true);
+
+    // Validation
+    if (!isLogin) {
+      if (formData.password !== formData.confirm_password) {
+        alert("Passwords do not match!");
+        setIsLoading(false);
+        return;
+      }
+    }
+
+    try {
+      if (isLogin) {
+        const res = await loginUser({
+          email: formData.email,
+          password: formData.password,
+        });
+
+        console.log("LOGIN SUCCESS:", res.data);
+        
+        // Store user data
+        localStorage.setItem('user_id', res.data.user_id);
+        localStorage.setItem('email', res.data.email);
+        
+        // Trigger a custom event to notify Navbar
+        window.dispatchEvent(new Event("storage"));
+        
+        alert("Login successful");
+        navigate('/tasks'); // Redirect to Task Keeper after login
+
+      } else {
+        const res = await registerUser({
+          name: formData.name,
+          email: formData.email,
+          phone: formData.phone,
+          password: formData.password,
+          confirm_password: formData.confirm_password,
+        });
+
+        console.log("REGISTER SUCCESS:", res.data);
+        
+        // Note: For registration, we might need to login automatically 
+        // or just redirect to login page. But user asked to open task keeper.
+        // Assuming registration also returns user info or we just redirect to login.
+        alert("Registration successful! Please login to continue.");
+        setIsLogin(true);
+        navigate('?mode=login');
+      }
+    } catch (err) {
+      console.error("Auth error:", err);
+      alert(err.response?.data?.detail || err.response?.data?.message || "Something went wrong");
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const toggleMode = () => {
+    setIsLogin(!isLogin);
+    setFormData({
+      name: "",
+      email: "",
+      phone: "",
+      password: "",
+      confirm_password: "",
+    });
+    navigate(`?mode=${isLogin ? 'signup' : 'login'}`);
+  };
 
   return (
     <div className="auth-page">
@@ -26,28 +119,70 @@ export default function Auth() {
             </p>
           </div>
 
-          <form className="auth-form" onSubmit={(e) => e.preventDefault()}>
+          <form className="auth-form" onSubmit={handleSubmit}>
+            {!isLogin && (
+              <div className="input-group">
+                <User size={20} className="input-icon" />
+                <input
+                  type="text"
+                  name="name"
+                  placeholder="Full Name"
+                  value={formData.name}
+                  onChange={handleChange}
+                  required
+                />
+              </div>
+            )}
+
             <div className="input-group">
               <Mail size={20} className="input-icon" />
-              <input type="email" placeholder="Email Address" required />
+              <input
+                type="email"
+                name="email"
+                placeholder="Email Address"
+                value={formData.email}
+                onChange={handleChange}
+                required
+              />
             </div>
 
             {!isLogin && (
               <div className="input-group">
                 <Phone size={20} className="input-icon" />
-                <input type="tel" placeholder="Phone Number" required />
+                <input
+                  type="tel"
+                  name="phone"
+                  placeholder="Phone Number"
+                  value={formData.phone}
+                  onChange={handleChange}
+                  required
+                />
               </div>
             )}
 
             <div className="input-group">
               <Lock size={20} className="input-icon" />
-              <input type="password" placeholder="Password" required />
+              <input
+                type="password"
+                name="password"
+                placeholder="Password"
+                value={formData.password}
+                onChange={handleChange}
+                required
+              />
             </div>
 
             {!isLogin && (
               <div className="input-group">
                 <Lock size={20} className="input-icon" />
-                <input type="password" placeholder="Confirm Password" required />
+                <input
+                  type="password"
+                  name="confirm_password"
+                  placeholder="Confirm Password"
+                  value={formData.confirm_password}
+                  onChange={handleChange}
+                  required
+                />
               </div>
             )}
 
@@ -60,8 +195,12 @@ export default function Auth() {
               </div>
             )}
 
-            <button type="submit" className="btn btn-primary btn-block">
-              {isLogin ? 'Login' : 'Sign Up'}
+            <button 
+              type="submit" 
+              className="btn btn-primary btn-block"
+              disabled={isLoading}
+            >
+              {isLoading ? 'Processing...' : (isLogin ? 'Login' : 'Sign Up')}
             </button>
           </form>
 
@@ -69,8 +208,10 @@ export default function Auth() {
             <p>
               {isLogin ? "Don't have an account? " : "Already have an account? "}
               <button
+                type="button"
                 className="link-btn"
-                onClick={() => setIsLogin(!isLogin)}
+                onClick={toggleMode}
+                disabled={isLoading}
               >
                 {isLogin ? 'Sign Up' : 'Login'}
               </button>
@@ -208,6 +349,11 @@ export default function Auth() {
           margin-top: 0.5rem;
         }
 
+        .btn:disabled {
+          opacity: 0.6;
+          cursor: not-allowed;
+        }
+
         .auth-footer {
           margin-top: 2rem;
           text-align: center;
@@ -219,11 +365,18 @@ export default function Auth() {
           color: var(--primary);
           font-weight: 600;
           background: none;
-          padding: 0;
+          border: none;
+          cursor: pointer;
+          font-size: inherit;
         }
 
-        .link-btn:hover {
+        .link-btn:hover:not(:disabled) {
           text-decoration: underline;
+        }
+
+        .link-btn:disabled {
+          opacity: 0.6;
+          cursor: not-allowed;
         }
       `}</style>
     </div>

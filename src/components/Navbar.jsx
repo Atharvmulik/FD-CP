@@ -6,15 +6,37 @@ import './Navbar.css';
 export default function Navbar() {
   const [isOpen, setIsOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const [isLoggedIn, setIsLoggedIn] = useState(false);
   const location = useLocation();
 
   useEffect(() => {
     const handleScroll = () => {
       setScrolled(window.scrollY > 50);
     };
+    
+    const checkAuth = () => {
+      setIsLoggedIn(!!localStorage.getItem('user_id'));
+    };
+
     window.addEventListener('scroll', handleScroll);
-    return () => window.removeEventListener('scroll', handleScroll);
+    window.addEventListener('storage', checkAuth);
+    
+    // Initial check
+    checkAuth();
+
+    return () => {
+      window.removeEventListener('scroll', handleScroll);
+      window.removeEventListener('storage', checkAuth);
+    };
   }, []);
+
+  const handleLogout = () => {
+    localStorage.removeItem('user_id');
+    localStorage.removeItem('email');
+    setIsLoggedIn(false);
+    window.dispatchEvent(new Event("storage"));
+    setIsOpen(false);
+  };
 
   const navLinks = [
     { name: 'Home', path: '/' },
@@ -48,8 +70,14 @@ export default function Navbar() {
         </ul>
 
         <div className="nav-actions desktop-only">
-          <Link to="/auth?mode=login" className="btn btn-secondary" style={{ padding: '0.5rem 1rem' }}>Login</Link>
-          <Link to="/auth?mode=signup" className="btn btn-primary" style={{ padding: '0.5rem 1rem' }}>Sign Up</Link>
+          {!isLoggedIn ? (
+            <>
+              <Link to="/auth?mode=login" className="btn btn-secondary" style={{ padding: '0.5rem 1rem' }}>Login</Link>
+              <Link to="/auth?mode=signup" className="btn btn-primary" style={{ padding: '0.5rem 1rem' }}>Sign Up</Link>
+            </>
+          ) : (
+            <button onClick={handleLogout} className="btn btn-secondary" style={{ padding: '0.5rem 1rem' }}>Logout</button>
+          )}
         </div>
 
         {/* Mobile Toggle */}
@@ -77,8 +105,14 @@ export default function Navbar() {
                 </li>
               ))}
               <div className="mobile-actions">
-                <Link to="/auth?mode=login" className="btn btn-secondary" onClick={() => setIsOpen(false)}>Login</Link>
-                <Link to="/auth?mode=signup" className="btn btn-primary" onClick={() => setIsOpen(false)}>Sign Up</Link>
+                {!isLoggedIn ? (
+                  <>
+                    <Link to="/auth?mode=login" className="btn btn-secondary" onClick={() => setIsOpen(false)}>Login</Link>
+                    <Link to="/auth?mode=signup" className="btn btn-primary" onClick={() => setIsOpen(false)}>Sign Up</Link>
+                  </>
+                ) : (
+                  <button onClick={handleLogout} className="btn btn-secondary" style={{ width: '100%' }}>Logout</button>
+                )}
               </div>
             </ul>
           </div>

@@ -344,6 +344,25 @@
     justify-content: center;
     align-items: center;
     animation: scaleIn 1s cubic-bezier(0.4, 0, 0.2, 1) 0.5s both;
+    width: 100%;
+    height: 600px;
+    /* Increased height */
+    overflow: hidden;
+    /* To clip the logo */
+}
+
+.spline-robot {
+    width: 115% !important;
+    /* Slightly smaller to fit animations */
+    height: 115% !important;
+    /* Slightly smaller to fit animations */
+    transform: scale(1.05) translateX(15%);
+    /* Moved further right */
+    position: absolute;
+    bottom: -8%;
+    /* Keep logo pushed down */
+    right: -20%;
+    /* Moved further right to push logo and robot */
 }
 
 .word-reveal {

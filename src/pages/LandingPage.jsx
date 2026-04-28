@@ -9,7 +9,7 @@ import {
 import { useEffect, useState } from 'react';
 import './LandingPage.css';
 import Footer from '../components/Footer';
-import heroVideo from '../assets/PixVerse_V5.6_Image_Text_360P_add_motion_to_th.mp4';
+import Spline from '@splinetool/react-spline';
 
 
 
@@ -172,9 +172,10 @@ export default function LandingPage() {
                             <Link to="/guidance" className="btn btn-primary btn-shimmer">
                                 Get Guidance <ArrowRight size={18} style={{ marginLeft: '8px' }} />
                             </Link>
-                            <Link to="/counseling" className="btn btn-secondary">
+                            <Link to="/counsellor-chat" className="btn btn-secondary">
                                 Talk to AI Counselor
                             </Link>
+
                         </div>
 
                         {/* Quick Actions Bar */}
@@ -220,16 +221,10 @@ export default function LandingPage() {
 
                     {/* Right Side Visual - Video */}
                     <div className="hero-visual">
-                        <video
-                            className="hero-video"
-                            autoPlay
-                            loop
-                            muted
-                            playsInline
-                        >
-                            <source src={heroVideo} type="video/mp4" />
-                            Your browser does not support the video tag.
-                        </video>
+                        <Spline
+                            className="spline-robot"
+                            scene="https://prod.spline.design/EOOZMlGnn2JFX87q/scene.splinecode"
+                        />
                     </div>
                 </div>
 
@@ -273,8 +268,8 @@ export default function LandingPage() {
                                 </div>
                                 <div className="flip-card-back">
                                     <div className="icon-wrapper"><Heart size={32} /></div>
-                                    <h3>Favorite Counselors</h3>
-                                    <p>Connect with your preferred AI counselors for consistent and personalized support.</p>
+                                    <h3>AI Counselors</h3>
+                                    <p>Connect with  AI counselor for consistent and personalized support.</p>
                                 </div>
                             </div>
                         </div>
@@ -289,8 +284,8 @@ export default function LandingPage() {
                                 </div>
                                 <div className="flip-card-back">
                                     <div className="icon-wrapper"><GraduationCap size={32} /></div>
-                                    <h3>Bookmarked Resources</h3>
-                                    <p>Quickly find your saved articles, videos, and study materials for efficient learning.</p>
+                                    <h3>Daily Notifications</h3>
+                                    <p>Get Daily reminder of what task are remaning.Keep Track.</p>
                                 </div>
                             </div>
                         </div>
