@@ -12,6 +12,9 @@ from sqlalchemy.ext.asyncio import create_async_engine, AsyncSession
 from sqlalchemy.orm import sessionmaker
 from app.models import College
 from app.database import Base
+from dotenv import load_dotenv
+
+load_dotenv()
 
 # Get database URL from environment or use default
 DATABASE_URL = os.getenv("DATABASE_URL", "postgresql+asyncpg://postgres:password@localhost/innominds")

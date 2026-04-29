@@ -195,28 +195,7 @@ export default function LandingPage() {
                         </div>
 
                         {/* Animated Stats */}
-                        <div className="animated-stats">
-                            <div className="stat-box">
-                                <div className="stat-number">+{animatedStats.students}</div>
-                                <div className="stat-label">Students Helped</div>
-                                <Users size={24} style={{ marginTop: '10px', color: 'rgba(163, 212, 255, 0.5)' }} />
-                            </div>
-                            <div className="stat-box">
-                                <div className="stat-number">{animatedStats.successRate}%</div>
-                                <div className="stat-label">Success Rate</div>
-                                <Award size={24} style={{ marginTop: '10px', color: 'rgba(163, 212, 255, 0.5)' }} />
-                            </div>
-                            <div className="stat-box">
-                                <div className="stat-number">{animatedStats.hours}/7</div>
-                                <div className="stat-label">AI Support</div>
-                                <Clock size={24} style={{ marginTop: '10px', color: 'rgba(163, 212, 255, 0.5)' }} />
-                            </div>
-                            <div className="stat-box">
-                                <div className="stat-number">{animatedStats.satisfaction}%</div>
-                                <div className="stat-label">Satisfaction</div>
-                                <Heart size={24} style={{ marginTop: '10px', color: 'rgba(163, 212, 255, 0.5)' }} />
-                            </div>
-                        </div>
+                        
                     </div>
 
                     {/* Right Side Visual - Video */}
